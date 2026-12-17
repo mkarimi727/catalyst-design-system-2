@@ -9,8 +9,8 @@ window.CATALYST_PAGE = (function () {
   return {
     name: 'ContentCard',
     try: {
-      render: () => card({ meta: '$4.2M', iconRight: 'arrow-right', onClick: noop }),
-      code: '<IFS.Card title="Substation upgrade" description="Replaces two transformers at the north yard." meta="$4.2M" iconRight="arrow-right" onClick={…} />',
+      render: () => card({ meta: '$4.2M', onClick: noop }),
+      code: '<IFS.Card title="Substation upgrade" description="Replaces two transformers at the north yard." meta="$4.2M" onClick={…} />',
     },
     rows: {
       variants: [
