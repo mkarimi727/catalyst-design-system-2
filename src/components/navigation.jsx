@@ -884,26 +884,28 @@ function EntityHeader({ variant, ...props }) {
 // Type=Default 244:117280 and the older standalone copy 95:18889 both carry key 771d8425…. Not found in the published IFS Design System library.
 // PageHeader (B1, owner Dec 9; was PageTop until 2.0.12, which stays a deprecated alias until 3.0 and warns once; before 2.0.12 the name
 // PageHeader meant the thin header, now EntityHeader). The page intro on a library / list page (a single object's page uses EntityHeader instead). Column, gap 20:
-//   title row (gap 8, bottom-aligned): text column (gap 8) = eyebrow + title (Heading/H2/medium) + description (Label/M/medium),
+//   title row (gap 8, bottom-aligned): text column (gap 8) = eyebrow + title (Heading/H2/medium) + the Home greeting's line (Label/M/medium; only with the eyebrow),
 //   then the actions on the right (Figma "Show button": button Secondary M "Create" with system-pencil-plus (rule 14.2; "Create ▾" with a Menu when the page creates more than one kind of thing));
 //   tabs row (40 tall, space-between, bottom-aligned, gap 32): tab-organism (tabs with counts) + smart-search-organism (360) ("show search").
-// Props: title, description (one line; omit for a title-only page-top), eyebrow (Figma "cooper": true → "Cooper", or a string)
+// Props: title, description (one line, the Home greeting only: shown with an eyebrow, ignored without one), eyebrow (Figma "cooper": true → "Cooper", or a string)
 // with the Cooper Insight mark, actions (node, e.g. <IFS.Button type="secondary" size="m" iconLeft="system-pencil-plus">Create</IFS.Button>),
 // tabs (IFS.Tabs props, or a node), search (IFS.Search cooper props, or a node), headingLevel (default 1).
-// With neither description nor eyebrow the title row is 32 tall and centred (the Build / Idea Pad page-top).
+// With no eyebrow the title row is 32 tall and centred (the Build / Idea Pad page-top).
+let pageDescriptionWarned = false;
 function PageHeader({ title, description, eyebrow, actions, tabs, search, headingLevel = 1, className, ...rest }) {
   const H = `h${headingLevel}`;
   const node = (v, C) => (v == null || v === false ? null : React.isValidElement(v) ? v : <C {...v} />);
   const tabsNode = node(tabs, IFS.Tabs);
   const searchNode = node(search && !React.isValidElement(search) && search !== true ? { keyshortcut: '/', ...search } : search, CooperSearchNode); // "/" focuses it (rule 9.18)
-  const single = !description && !eyebrow;
+  if (description && !eyebrow && !pageDescriptionWarned && typeof console !== 'undefined') { pageDescriptionWarned = true; console.warn('[IFS] PageHeader shows a description only in the Home greeting (with an eyebrow). Remove the prop.'); }
+  const single = !eyebrow;
   return (
     <div className={IFS.cx('ifs-page-top', single && 'ifs-page-top--single', className)} {...rest}>
       <div className="ifs-page-top__title">
         <div className="ifs-page-top__text">
           {eyebrow && <span className="ifs-page-top__eyebrow"><IFS.Icon name="cooper-system-icon" variant="Insight" size={16} />{eyebrow === true ? 'Cooper' : eyebrow}</span>}
           <H className="ifs-page-top__heading">{title}</H>
-          {description && <p className="ifs-page-top__description">{description}</p>}
+          {eyebrow && description && <p className="ifs-page-top__description">{description}</p>}
         </div>
         {actions && <div className="ifs-page-top__actions">{actions}</div>}
       </div>
