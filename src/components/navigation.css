@@ -64,61 +64,112 @@
 .ifs-nav-item--submenu .ifs-icon,.ifs-nav-item--submenu[aria-expanded=true] .ifs-icon{color:var(--color-icon-soft)}
 .ifs-nav-item--submenu[aria-expanded=true]:not(:hover,:active,[data-state]){background:transparent}
 
-/* ---------- Tree (A8, owner Dec 9): the side nav rows, the Plan folder tree, a tree in a panel or picker ----------
-   A row line = [caret, its own --size-control-s button] [the row fill: folder icon, label] [action]. Children indent one caret width, so a leaf
-   child's label (--space-200 inside its fill) sits under the parent's folder icon; their fill starts where the elbow ends ("stop at the line").
-   The elbow: --border-width-default --color-border, from the caret's centre down the side of the children, turning into the last child and
-   ending --space-50 below its row centre. Size s: --size-control-m rows (default); m: --size-nav-row rows (B4). */
-.ifs-tree{--tree-row:var(--size-control-m);--tree-caret:var(--size-control-s);--tree-gap:var(--space-50);
+/* ---------- Tree (A8, owner Dec 9; look from the Plan screens): the Plan folder tree (in the SideNav or not), a tree in a panel or picker ----------
+   A row line is one box with the states: [caret] [folder icon, label] [action]. The caret stays its own --size-control-s target inside it,
+   so a group with a page has two actions in one row. An open group is outlined (--color-border-soft) with the full-strength label; the current
+   row is filled, and an open group that is current has both. Children indent --tree-indent, so they start beside the parent's folder icon.
+   The guide: --border-width-default --color-border, from under the parent's caret, with a branch to the centre of every child's row; the last
+   one ends in a rounded corner. Size s: --size-control-m rows (default); m: --size-nav-row rows (B4). */
+.ifs-tree{--tree-row:var(--size-control-m);--tree-caret:var(--size-control-s);--tree-gap:var(--space-50);--tree-indent:calc(var(--size-16) + var(--space-50));
+  --tree-hover:var(--color-state-control-hover);--tree-pressed:var(--color-state-control-pressed);--tree-current:var(--color-state-control-pressed);
   display:flex;flex-direction:column;gap:var(--tree-gap);margin:0;padding:0;list-style:none}
+/* A15: a tree inside the side nav uses the nav roles, as the nav bar */
+.ifs-sidenav .ifs-tree{--tree-hover:var(--color-state-nav-hover);--tree-pressed:var(--color-state-nav-pressed);--tree-current:var(--color-state-nav-current)}
 .ifs-tree--m{--tree-row:var(--size-nav-row)}
-.ifs-tree__children{display:flex;flex-direction:column;gap:var(--tree-gap);margin:var(--tree-gap) 0 0;padding:0;padding-inline-start:var(--tree-caret);list-style:none}
+.ifs-tree__children{display:flex;flex-direction:column;gap:var(--tree-gap);margin:var(--tree-gap) 0 0;padding:0;padding-inline-start:var(--tree-indent);list-style:none}
 .ifs-tree__node{position:relative;margin:0;padding:0;outline:none}
-.ifs-tree__line{position:relative;display:flex;align-items:center;min-width:0}
-.ifs-tree__caret{box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--tree-caret);height:var(--tree-caret);
-  margin:0;padding:0;border:0;border-radius:var(--radius-control);background:transparent;color:var(--color-icon-soft);cursor:pointer;
-  transition:background-color var(--motion-duration-50) var(--motion-ease-standard)}
-.ifs-tree__caret .ifs-icon{color:inherit}
-.ifs-tree__caret:hover{background-color:var(--color-state-control-hover);color:var(--color-icon)}
-.ifs-tree__caret:active{background-color:var(--color-state-control-pressed);color:var(--color-icon)}
-.ifs-tree__caret:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-.ifs-tree__caret:disabled{color:var(--color-icon-disabled);cursor:not-allowed;background:transparent}
-.ifs-tree__row{box-sizing:border-box;flex:1;display:flex;align-items:center;gap:var(--space-100);min-width:0;height:var(--tree-row);margin:0;
-  padding-block:0;padding-inline:var(--space-200);border:0;border-radius:var(--radius-control);background:transparent;color:var(--color-text-soft);
-  text-align:start;text-decoration:none;cursor:pointer;font:var(--font-label-m-medium);letter-spacing:var(--font-label-m-medium-tracking) /* Label/M/medium */;
+.ifs-tree__line{position:relative;display:flex;align-items:center;min-width:0;border-radius:var(--radius-control);color:var(--color-text-soft);
   transition:background-color var(--motion-duration-50) var(--motion-ease-standard),color var(--motion-duration-50) var(--motion-ease-standard)}
-.ifs-tree__row .ifs-icon{flex:none;color:var(--color-icon-soft)}
+.ifs-tree__line .ifs-icon{flex:none;color:var(--color-icon-soft)}
+.ifs-tree__line.is-open{box-shadow:inset 0 0 0 var(--border-width-default) var(--color-border-soft)}
+.ifs-tree__line.is-current{background-color:var(--tree-current)}
+.ifs-tree__line.is-open.is-current{box-shadow:inset 0 0 0 var(--border-width-default) var(--color-border)} /* one step stronger, so it shows on the fill */
+.ifs-tree__line:not(.is-disabled):hover{background-color:var(--tree-hover)}
+.ifs-tree__line:not(.is-disabled):has(> :is(.ifs-tree__row,.ifs-tree__caret):active){background-color:var(--tree-pressed)}
+.ifs-tree__line:not(.is-disabled):is(:hover,.is-open,.is-current){color:var(--color-text)}
+.ifs-tree__line:not(.is-disabled):is(:hover,.is-open,.is-current) > :is(.ifs-tree__row,.ifs-tree__caret) .ifs-icon{color:var(--color-icon)}
+.ifs-tree__line:has(> .ifs-tree__row:focus-visible),.ifs-tree__node[role=treeitem]:focus-visible > .ifs-tree__line{box-shadow:var(--focus-ring)}
+.ifs-tree__line.is-disabled{color:var(--color-text-disabled)}
+.ifs-tree__line.is-disabled .ifs-icon{color:var(--color-icon-disabled)}
+.ifs-tree__caret{box-sizing:border-box;position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--tree-caret);height:var(--tree-caret);
+  margin:0;padding:0;padding-inline-end:var(--space-100);border:0;border-radius:var(--radius-control);background:transparent;color:inherit;cursor:pointer}
+.ifs-tree__caret:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ifs-tree__caret:disabled{cursor:not-allowed}
+.ifs-tree__row{box-sizing:border-box;flex:1;display:flex;align-items:center;gap:var(--space-100);min-width:0;height:var(--tree-row);margin:0;
+  padding-block:0;padding-inline:var(--space-200);border:0;border-radius:var(--radius-control);background:transparent;color:inherit;
+  text-align:start;text-decoration:none;cursor:pointer;outline:none;font:var(--font-label-m-medium);letter-spacing:var(--font-label-m-medium-tracking)} /* Label/M/medium */
+.ifs-tree__line--nested > .ifs-tree__row{padding-inline-start:var(--space-100)} /* a child's label starts beside the branch; a top-level row keeps --space-200, level with the section titles */
+.ifs-tree__caret + .ifs-tree__row{margin-inline-start:calc(-1 * var(--space-100));padding-inline-start:0} /* the folder starts --size-20 in; the caret's target overlaps the gap */
+.ifs-tree__row:disabled,.is-disabled > .ifs-tree__row{cursor:not-allowed}
 .ifs-tree__folder{translate:0 var(--space-50)} /* the folder glyph sits high in its box: down 2 to the label's visual centre (owner Dec 9) */
 .ifs-tree__label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ifs-tree__row:hover{background-color:var(--color-state-control-hover);color:var(--color-text)}
-.ifs-tree__row:active{background-color:var(--color-state-control-pressed);color:var(--color-text)}
-.ifs-tree__row.is-current{background-color:var(--color-state-control-pressed);color:var(--color-text)}
-.ifs-tree__row.is-current:hover{background-color:var(--color-state-control-hover)}
-/* A15: inside the side nav, the tree's rows and caret use the nav roles, as the nav bar */
-.ifs-sidenav .ifs-tree__row:hover,.ifs-sidenav .ifs-tree__caret:hover{background-color:var(--color-state-nav-hover)}
-.ifs-sidenav .ifs-tree__row:active,.ifs-sidenav .ifs-tree__caret:active{background-color:var(--color-state-nav-pressed)}
-.ifs-sidenav .ifs-tree__row.is-current{background-color:var(--color-state-nav-current)}
-.ifs-sidenav .ifs-tree__row.is-current:hover{background-color:var(--color-state-nav-hover)}
-.ifs-tree__row:is(:hover,:active,.is-current) .ifs-icon{color:var(--color-icon)}
-.ifs-tree__row:focus-visible,.ifs-tree__node[role=treeitem]:focus-visible > .ifs-tree__line > .ifs-tree__row{outline:none;box-shadow:var(--focus-ring)}
-.ifs-tree__row:disabled,.ifs-tree__row.is-disabled{background:transparent;color:var(--color-text-disabled);cursor:not-allowed}
-.ifs-tree__row:disabled .ifs-icon,.ifs-tree__row.is-disabled .ifs-icon{color:var(--color-icon-disabled)}
 .ifs-tree__action{position:absolute;inset-inline-end:var(--space-200);top:50%;transform:translateY(-50%)}
 .ifs-tree__line:has(> .ifs-tree__action) > .ifs-tree__row{padding-inline-end:calc(var(--space-200) + var(--size-28))}
 .ifs-tree__line--nested > .ifs-tree__action,.ifs-sidenav__section:has(> .ifs-nav-subtitle) .ifs-tree__action{opacity:0}
 .ifs-tree__line:is(:hover,:focus-within) > .ifs-tree__action{opacity:1}
+/* the guide: each child draws the line down its own side (::before) and the branch to its row (::after); the last one is a rounded corner */
+.ifs-tree__children > .ifs-tree__node::before,.ifs-tree__children > .ifs-tree__node:not(:last-child)::after{content:"";position:absolute;pointer-events:none;
+  inset-inline-start:calc(-1 * var(--space-200) - var(--border-width-default) / 2);width:var(--space-150)}
+.ifs-tree__children > .ifs-tree__node::before{inset-block:calc(-1 * var(--tree-gap)) 0;border-inline-start:var(--border-width-default) solid var(--color-border)}
+.ifs-tree__children > .ifs-tree__node:not(:last-child)::after{inset-block-start:calc(var(--tree-row) / 2);border-block-start:var(--border-width-default) solid var(--color-border)}
+.ifs-tree__children > .ifs-tree__node:last-child::before{inset-block-end:auto;height:calc(var(--tree-gap) + var(--tree-row) / 2);
+  border-block-end:var(--border-width-default) solid var(--color-border);border-end-start-radius:var(--radius-control)}
+
+/* ---------- The SideNav's own rows (A8, owner Dec 9): SideNav with no folder icons. Unchanged; the Tree has its own look, above ----------
+   A row line = [caret, its own --size-control-s button] [the row fill: folder icon, label] [action]. Children indent one caret width, so a leaf
+   child's label (--space-200 inside its fill) sits under the parent's folder icon; their fill starts where the elbow ends ("stop at the line").
+   The elbow: --border-width-default --color-border, from the caret's centre down the side of the children, turning into the last child and
+   ending --space-50 below its row centre. Size s: --size-control-m rows (default); m: --size-nav-row rows (B4). */
+.ifs-navrows{--tree-row:var(--size-control-m);--tree-caret:var(--size-control-s);--tree-gap:var(--space-50);
+  display:flex;flex-direction:column;gap:var(--tree-gap);margin:0;padding:0;list-style:none}
+.ifs-navrows--m{--tree-row:var(--size-nav-row)}
+.ifs-navrows__children{display:flex;flex-direction:column;gap:var(--tree-gap);margin:var(--tree-gap) 0 0;padding:0;padding-inline-start:var(--tree-caret);list-style:none}
+.ifs-navrows__node{position:relative;margin:0;padding:0;outline:none}
+.ifs-navrows__line{position:relative;display:flex;align-items:center;min-width:0}
+.ifs-navrows__caret{box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--tree-caret);height:var(--tree-caret);
+  margin:0;padding:0;border:0;border-radius:var(--radius-control);background:transparent;color:var(--color-icon-soft);cursor:pointer;
+  transition:background-color var(--motion-duration-50) var(--motion-ease-standard)}
+.ifs-navrows__caret .ifs-icon{color:inherit}
+.ifs-navrows__caret:hover{background-color:var(--color-state-control-hover);color:var(--color-icon)}
+.ifs-navrows__caret:active{background-color:var(--color-state-control-pressed);color:var(--color-icon)}
+.ifs-navrows__caret:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ifs-navrows__caret:disabled{color:var(--color-icon-disabled);cursor:not-allowed;background:transparent}
+.ifs-navrows__row{box-sizing:border-box;flex:1;display:flex;align-items:center;gap:var(--space-100);min-width:0;height:var(--tree-row);margin:0;
+  padding-block:0;padding-inline:var(--space-200);border:0;border-radius:var(--radius-control);background:transparent;color:var(--color-text-soft);
+  text-align:start;text-decoration:none;cursor:pointer;font:var(--font-label-m-medium);letter-spacing:var(--font-label-m-medium-tracking) /* Label/M/medium */;
+  transition:background-color var(--motion-duration-50) var(--motion-ease-standard),color var(--motion-duration-50) var(--motion-ease-standard)}
+.ifs-navrows__row .ifs-icon{flex:none;color:var(--color-icon-soft)}
+.ifs-navrows__folder{translate:0 var(--space-50)} /* the folder glyph sits high in its box: down 2 to the label's visual centre (owner Dec 9) */
+.ifs-navrows__label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ifs-navrows__row:hover{background-color:var(--color-state-control-hover);color:var(--color-text)}
+.ifs-navrows__row:active{background-color:var(--color-state-control-pressed);color:var(--color-text)}
+.ifs-navrows__row.is-current{background-color:var(--color-state-control-pressed);color:var(--color-text)}
+.ifs-navrows__row.is-current:hover{background-color:var(--color-state-control-hover)}
+/* A15: inside the side nav, the tree's rows and caret use the nav roles, as the nav bar */
+.ifs-sidenav .ifs-navrows__row:hover,.ifs-sidenav .ifs-navrows__caret:hover{background-color:var(--color-state-nav-hover)}
+.ifs-sidenav .ifs-navrows__row:active,.ifs-sidenav .ifs-navrows__caret:active{background-color:var(--color-state-nav-pressed)}
+.ifs-sidenav .ifs-navrows__row.is-current{background-color:var(--color-state-nav-current)}
+.ifs-sidenav .ifs-navrows__row.is-current:hover{background-color:var(--color-state-nav-hover)}
+.ifs-navrows__row:is(:hover,:active,.is-current) .ifs-icon{color:var(--color-icon)}
+.ifs-navrows__row:focus-visible,.ifs-navrows__node[role=treeitem]:focus-visible > .ifs-navrows__line > .ifs-navrows__row{outline:none;box-shadow:var(--focus-ring)}
+.ifs-navrows__row:disabled,.ifs-navrows__row.is-disabled{background:transparent;color:var(--color-text-disabled);cursor:not-allowed}
+.ifs-navrows__row:disabled .ifs-icon,.ifs-navrows__row.is-disabled .ifs-icon{color:var(--color-icon-disabled)}
+.ifs-navrows__action{position:absolute;inset-inline-end:var(--space-200);top:50%;transform:translateY(-50%)}
+.ifs-navrows__line:has(> .ifs-navrows__action) > .ifs-navrows__row{padding-inline-end:calc(var(--space-200) + var(--size-28))}
+.ifs-navrows__line--nested > .ifs-navrows__action,.ifs-sidenav__section:has(> .ifs-nav-subtitle) .ifs-navrows__action{opacity:0}
+.ifs-navrows__line:is(:hover,:focus-within) > .ifs-navrows__action{opacity:1}
 /* the elbow guide: each child draws the line down its own side (the last one turns into its row) */
-.ifs-tree__children > .ifs-tree__node::before{content:"";position:absolute;pointer-events:none;
+.ifs-navrows__children > .ifs-navrows__node::before{content:"";position:absolute;pointer-events:none;
   inset-inline-start:calc(var(--tree-caret) / -2 - var(--border-width-default) / 2);width:calc(var(--tree-caret) / 2);
   inset-block-start:calc(-1 * var(--tree-gap));inset-block-end:calc(-1 * var(--tree-gap));
   border-inline-start:var(--border-width-default) solid var(--color-border)}
-.ifs-tree__children > .ifs-tree__node:last-child::before{inset-block-end:auto;height:calc(var(--tree-gap) + var(--tree-row) / 2 + var(--space-50));
+.ifs-navrows__children > .ifs-navrows__node:last-child::before{inset-block-end:auto;height:calc(var(--tree-gap) + var(--tree-row) / 2 + var(--space-50));
   border-block-end:var(--border-width-default) solid var(--color-border);border-end-start-radius:var(--radius-control)}
-.ifs-tree__children > .ifs-tree__node:first-child::before{inset-block-start:calc(-1 * var(--tree-gap) - (var(--tree-row) - var(--tree-caret)) / 2)} /* from under the parent's caret */
-.ifs-tree__children > .ifs-tree__node:first-child:last-child::before{height:calc(var(--tree-gap) + (var(--tree-row) - var(--tree-caret)) / 2 + var(--tree-row) / 2 + var(--space-50))}
+.ifs-navrows__children > .ifs-navrows__node:first-child::before{inset-block-start:calc(-1 * var(--tree-gap) - (var(--tree-row) - var(--tree-caret)) / 2)} /* from under the parent's caret */
+.ifs-navrows__children > .ifs-navrows__node:first-child:last-child::before{height:calc(var(--tree-gap) + (var(--tree-row) - var(--tree-caret)) / 2 + var(--tree-row) / 2 + var(--space-50))}
 /* In the SideNav every row sits close; space only comes with a section: its title (NavSubtitle) or the gap between sections
    (owner Dec 11; top-level rows were 8 apart) */
-.ifs-sidenav .ifs-tree{--tree-gap:var(--space-0)}
+.ifs-sidenav .ifs-navrows{--tree-gap:var(--space-0)}
 
 /* Subtitle: the group title, 30px, 12 above / 4 below (its own room, kept). 3-E3 (owner Dec 8): it shares the list group title TYPE with menus
    (12 bold capitals, tracking +0.3, --color-text-group-title: --font-list-group-title, selection.css); the string stays sentence case (rule 2.9). */
@@ -388,6 +439,6 @@ button.ifs-navbar__logo{margin:0;padding:0;border:0;background:none;font:inherit
 /* Forced colours (rule 9.13): the current page shows as Highlight. Repeated here because the rest rules above have the same
    specificity as the _core.css list and load later. */
 @media (forced-colors: active){
-  .ifs-nav-item[aria-current=page],.ifs-nav-item--active,.ifs-navbar__item[aria-current=page],.ifs-tree__row.is-current{background-color:Highlight;background-image:none;color:HighlightText;forced-color-adjust:none}
-  :is(.ifs-nav-item[aria-current=page],.ifs-nav-item--active,.ifs-navbar__item[aria-current=page],.ifs-tree__row.is-current) .ifs-icon{color:HighlightText}
+  .ifs-nav-item[aria-current=page],.ifs-nav-item--active,.ifs-navbar__item[aria-current=page],.ifs-tree__line.is-current,.ifs-navrows__row.is-current{background-color:Highlight;background-image:none;color:HighlightText;forced-color-adjust:none}
+  :is(.ifs-nav-item[aria-current=page],.ifs-nav-item--active,.ifs-navbar__item[aria-current=page],.ifs-tree__line.is-current,.ifs-navrows__row.is-current) .ifs-icon{color:HighlightText}
 }

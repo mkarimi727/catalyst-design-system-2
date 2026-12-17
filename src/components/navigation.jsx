@@ -73,8 +73,9 @@ function NavSubtitle({ children, action, className }) {
 // (href) or buttons and carets are buttons, in Tab order | "tree": the ARIA tree pattern for a data tree in a panel or picker: one tab
 // stop, ↑ ↓ move, → opens / goes in, ← closes / goes up, Home / End, Enter / Space pick), aria-label.
 // A group with a page (href) opens the page from its label and opens / closes from its caret only; a group with no page opens / closes
-// from the whole row. The caret is its own --size-control-s button ("Expand {name}" / "Collapse {name}"); the row's fill starts after it.
-// Guide line: the elbow down the side of the children, turning into the last child (rule 7.1).
+// from the whole row. The caret is its own --size-control-s button ("Expand {name}" / "Collapse {name}") inside the row's box.
+// An open group is outlined; the current row is filled (an open group that is current has both).
+// Guide line: down the side of the children with a branch to each one, turning into the last child (rule 7.1).
 function treeFind(nodes, id, trail = []) {
   for (const n of nodes) {
     if (n.id === id) return trail;
@@ -83,7 +84,8 @@ function treeFind(nodes, id, trail = []) {
   return null;
 }
 function Tree({ items = [], value, defaultValue, onSelect, expanded, defaultExpanded = [], onExpandedChange, icons = false, size = 's',
-  role, className, ...rest }) {
+  role, navRows = false /* SideNav only: its own rows, not the tree look */, className, ...rest }) {
+  const base = navRows ? 'ifs-navrows' : 'ifs-tree', caretSize = navRows ? 16 : 12;
   const [current, setCurrent] = useNavControlled(value, defaultValue, onSelect);
   const [open, setOpen] = useNavControlled(expanded, defaultExpanded, onExpandedChange);
   const openSet = new Set(open || []);
@@ -125,18 +127,18 @@ function Tree({ items = [], value, defaultValue, onSelect, expanded, defaultExpa
     const rowToggles = group && !n.href; // a group with no page opens / closes from the whole row
     const caret = group && (
       isTree || rowToggles
-        ? <span className="ifs-tree__caret" aria-hidden="true" onClick={e => { e.stopPropagation(); toggle(n.id); }}>
-            <IFS.Icon name={isOpen ? 'arrow-caret-down-filled' : 'arrow-caret-right-filled'} size={16} /></span>
-        : <button type="button" className="ifs-tree__caret" aria-expanded={isOpen} aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${name}`}
+        ? <span className={`${base}__caret`} aria-hidden="true" onClick={e => { e.stopPropagation(); toggle(n.id); }}>
+            <IFS.Icon name={isOpen ? 'arrow-caret-down-filled' : 'arrow-caret-right-filled'} size={caretSize} /></span>
+        : <button type="button" className={`${base}__caret`} aria-expanded={isOpen} aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${name}`}
             disabled={n.disabled} onClick={() => toggle(n.id)}>
-            <IFS.Icon name={isOpen ? 'arrow-caret-down-filled' : 'arrow-caret-right-filled'} size={16} /></button>
+            <IFS.Icon name={isOpen ? 'arrow-caret-down-filled' : 'arrow-caret-right-filled'} size={caretSize} /></button>
     );
     const body = <>
-      {isFolder && <IFS.Icon name="chat-folder" size={16} className="ifs-tree__folder" />}
-      <span className="ifs-tree__label" title={typeof n.label === 'string' ? n.label : undefined}>{n.label}</span>
+      {isFolder && <IFS.Icon name="chat-folder" size={16} className={`${base}__folder`} />}
+      <span className={`${base}__label`} title={typeof n.label === 'string' ? n.label : undefined}>{n.label}</span>
       {n.cooper && <CooperMark size={14} />}
     </>;
-    const rowCls = IFS.cx('ifs-tree__row', sel && 'is-current', group && 'ifs-tree__row--group', n.disabled && 'is-disabled');
+    const rowCls = IFS.cx(`${base}__row`, group && `${base}__row--group`, navRows && sel && 'is-current', navRows && n.disabled && 'is-disabled');
     const pick = () => { if (rowToggles) toggle(n.id); else setCurrent(n.id, n); };
     let rowEl;
     if (isTree) rowEl = <div className={rowCls} onClick={() => { if (n.disabled) return; setFocusId(n.id); if (group) toggle(n.id); setCurrent(n.id, n); }}>{body}</div>;
@@ -148,18 +150,18 @@ function Tree({ items = [], value, defaultValue, onSelect, expanded, defaultExpa
           tabIndex: n.id === tabId ? 0 : -1, 'data-tree-id': n.id, onKeyDown: e => onTreeKey(e, visible.find(v => v.n.id === n.id)), onFocus: e => { if (e.target === e.currentTarget) setFocusId(n.id); } }
       : {};
     return (
-      <li key={n.id} className={IFS.cx('ifs-tree__node', group && 'ifs-tree__node--group')} {...li}>
-        <div className={IFS.cx('ifs-tree__line', depth > 0 && 'ifs-tree__line--nested')}>
+      <li key={n.id} className={IFS.cx(`${base}__node`, group && `${base}__node--group`)} {...li}>
+        <div className={IFS.cx(`${base}__line`, depth > 0 && `${base}__line--nested`, isOpen && 'is-open', sel && 'is-current', n.disabled && 'is-disabled')}>
           {caret}
           {rowEl}
-          {n.action && !isTree && <IFS.IconButton icon={n.action.icon || 'system-pencil-plus'} label={n.action.label} size="s" onClick={n.action.onClick} disabled={n.disabled} disabledReason={false} /* AC-U6: disabled with its whole control, rule 9.10 */ className="ifs-tree__action" />}
+          {n.action && !isTree && <IFS.IconButton icon={n.action.icon || 'system-pencil-plus'} label={n.action.label} size="s" onClick={n.action.onClick} disabled={n.disabled} disabledReason={false} /* AC-U6: disabled with its whole control, rule 9.10 */ className={`${base}__action`} />}
         </div>
-        {isOpen && <ul className="ifs-tree__children" role={isTree ? 'group' : undefined}>{kids.map(c => row(c, depth + 1, n.id))}</ul>}
+        {isOpen && <ul className={`${base}__children`} role={isTree ? 'group' : undefined}>{kids.map(c => row(c, depth + 1, n.id))}</ul>}
       </li>
     );
   };
   return (
-    <ul ref={listRef} role={isTree ? 'tree' : undefined} className={IFS.cx('ifs-tree', `ifs-tree--${size}`, className)} {...rest}>
+    <ul ref={listRef} role={isTree ? 'tree' : undefined} className={IFS.cx(base, `${base}--${size}`, className)} {...rest}>
       {items.map(n => row(n, 0, null))}
     </ul>
   );
@@ -198,7 +200,7 @@ function SideNav({ title, items = [], value, defaultValue, onSelect, expanded, d
   }, []);
   const [openIds, setOpenIds] = useNavControlled(expanded, firstOpen, onExpandedChange);
   const toggleLabel = isCollapsed ? `Expand ${title || 'navigation'}` : `Collapse ${title || 'navigation'}`;
-  const tree = rows => <Tree items={rows} value={active} onSelect={setActive} expanded={openIds} onExpandedChange={setOpenIds} icons={icons} size={size} />;
+  const tree = rows => <Tree items={rows} value={active} onSelect={setActive} expanded={openIds} onExpandedChange={setOpenIds} icons={icons} size={size} navRows={!icons} /* folder icons = a Tree inside the side nav, with the Tree look */ />;
   // consecutive rows share one Tree; each section is a NavSubtitle + its Tree
   const blocks = [];
   list.forEach(it => {
