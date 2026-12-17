@@ -18,6 +18,7 @@ window.CATALYST_PAGE = (function () {
   }, p), page(top)));
   return {
     rowsWide: true,
+    rowsTextFirst: true, // each variant's name and line sit above its picture
     name: 'AppShell',
     try: {
       wide: true,
