@@ -14,7 +14,7 @@ window.CATALYST_PAGE = (function () {
     },
     rows: {
       variants: [
-        { name: 'Title and count', code: 'title count', text: 'A title with how many items it holds.', render: () => h(I.Popover, { inline: true, style: fit, title: 'Documents', count: 3 }, list(DOCS.slice(0, 2))) },
+        { name: 'Title and count', code: 'title count', text: 'A title with how many items it holds.', render: () => h(I.Popover, { inline: true, style: fit, title: 'Documents', count: 2 }, list(DOCS.slice(0, 2))) },
         { name: 'With search', code: 'search', text: 'A search field above the content.', render: () => h(I.Popover, { inline: true, style: fit, title: 'Documents', search: 'Search' }, list(DOCS.slice(0, 1))) },
         { name: 'With filter', code: 'onFilter', text: 'A filter button inside the search field.', render: () => h(I.Popover, { inline: true, style: fit, title: 'Documents', search: 'Search', onFilter: noop }, list(DOCS.slice(0, 1))) },
         { name: 'No title', code: 'aria-label', text: 'Content only; it is named by its trigger.', render: () => h(I.Popover, { inline: true, style: fit, showClose: false, 'aria-label': 'Applied filters' }, h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 'var(--space-150)' } }, h(I.Chip, null, 'In review'), h(I.Chip, null, 'High risk'))) },
