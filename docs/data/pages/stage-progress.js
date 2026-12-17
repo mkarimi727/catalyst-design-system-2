@@ -20,9 +20,9 @@ window.CATALYST_PAGE = (function () {
         { name: 'Long stage name', code: 'steps={[…]}', text: 'A name longer than the stage ends in an ellipsis; the full name shows in a tooltip.', render: () => wrap(h(I.StageProgress, { current: 1, steps: [{ label: 'Input' }, { label: 'Investment readiness review' }, { label: 'Approve' }] }), '32rem') },
       ],
       states: [
-        { name: 'Completed', code: 'status="completed"', text: 'A stage that is done.', render: () => one('completed') },
-        { name: 'In progress', code: 'status="in-progress"', text: 'The stage the item is in now.', render: () => one('in-progress') },
-        { name: 'Not started', code: 'status="not-started"', text: 'A stage still ahead.', render: () => one('not-started') },
+        { name: 'Completed', code: 'status="completed"', text: 'Done: a check and a solid bar.', render: () => one('completed') },
+        { name: 'In progress', code: 'status="in-progress"', text: 'The stage the item is in now: a striped bar.', render: () => one('in-progress') },
+        { name: 'Not started', code: 'status="not-started"', text: 'Still ahead: a dotted circle and a faint bar.', render: () => one('not-started') },
         { name: 'Hover', code: 'state="hover"', text: 'Shows the stage’s tooltip; stages are not clickable.', render: () => h('div', { style: { paddingBlockEnd: 'var(--space-800)', paddingInlineStart: 'var(--space-1100)' } }, one('in-progress', { state: 'hover', tooltip: 'Reviewers check the business case' })) },
       ],
     },
