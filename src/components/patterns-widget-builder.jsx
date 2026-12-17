@@ -713,7 +713,7 @@ function WidgetsDrawer({ open, onOpenChange, items = [], onAdd, onGrab, title = 
   const list = term ? items.filter(i => `${i.title} ${i.description}`.toLowerCase().includes(term)) : items;
   if (!open) return null;
   return (
-    <IFS.Drawer inline open title={title} onOpenChange={onOpenChange} collapsible={false} className={cx('wb-drawer', className)} style={style}>
+    <IFS.Panel variant="floating" inline open title={title} onOpenChange={onOpenChange} collapsible={false} className={cx('wb-drawer', className)} style={style}>
       <p className="wb-drawer__desc">{description}</p>
       <IFS.Search placeholder="Search widgets" value={q} onChange={setQ} className="wb-drawer__search" />
       <div className="wb-drawer__list">
@@ -723,7 +723,7 @@ function WidgetsDrawer({ open, onOpenChange, items = [], onAdd, onGrab, title = 
         ))}
         {!list.length && <IFS.RegionState cause="no-results" heading={`No widgets match “${q.trim()}”`} body="Try describing the data you want to see." />}
       </div>
-    </IFS.Drawer>
+    </IFS.Panel>
   );
 }
 WidgetsDrawer.panelMode = 'push'; // AppShell panel mode by job (Nov 19): used together with the whole page

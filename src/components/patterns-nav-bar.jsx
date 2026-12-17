@@ -329,7 +329,7 @@ function NotificationTray({ open, defaultOpen, onOpenChange, title = 'Notificati
       : onFilter && <IFS.FilterButton hasNew={filtersApplied} onClick={onFilter} />}
   </>;
   return (
-    <IFS.Drawer open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} inline={inline} height={height} title={title}
+    <IFS.Panel variant="floating" open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} inline={inline} height={height} title={title}
       collapsible={false} resizable={false} showClose={false} actions={actions} className={IFS.cx('ifs-notification-tray', className)} style={style}
       segmented={tabs && <div ref={tabsRef} data-fade={fade || undefined} className="ifs-chip-row--scroll ifs-notification-tray__tabs">
         <IFS.SegmentedControl fullWidth options={tabs} value={tab} defaultValue={defaultTab} aria-label="Notification categories"
@@ -338,7 +338,7 @@ function NotificationTray({ open, defaultOpen, onOpenChange, title = 'Notificati
         {items}
         {endText && <p className="ifs-notification-tray__end">{endText}</p>}
       </> : empty}
-    </IFS.Drawer>
+    </IFS.Panel>
   );
 }
 

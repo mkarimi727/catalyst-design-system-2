@@ -300,11 +300,11 @@ function TraceReport({ controller: c, type = 'drawer', title = 'Trace report', e
     );
   }
   return (
-    <IFS.Drawer inline open title={title} expanded={isExp} onExpandedChange={setExp} showClose={false}
+    <IFS.Panel variant="floating" inline open title={title} expanded={isExp} onExpandedChange={setExp} showClose={false}
       segmented={c.present.length > 1 ? <IssueKindSwitch controller={c} /> : null} className={cx('ifs-trc-report', className)} style={style}>
       <div className="ifs-trc-report__body"><IssueNavigator controller={c} accept={accept} /></div>
       {footer}
-    </IFS.Drawer>
+    </IFS.Panel>
   );
 }
 TraceReport.panelMode = 'push'; // AppShell panel mode by job (Nov 19): used together with the whole page

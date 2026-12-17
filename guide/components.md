@@ -45,10 +45,10 @@ How to read an entry: `### <Figma set name> · <kit component>` (no kit name = a
 | Short hint on hover / focus | `Tooltip` | `Popover` (interactive) |
 | Info / warning / error about this region, while you view it | `InlineNotification` (was `Alert`) | `ToastNotification` (the result of the user's own action, Undo) |
 | News the user didn't cause (approved, finished) | Notification (`Card kind="notification"` in the tray) + a live `ToastNotification` with the person's avatar | a success `InlineNotification` (rule 14.12) |
-| Blocking task | `Modal` | `Drawer` |
-| Larger on-demand task, same view | `Drawer` | `Panel` (always on) |
-| Always-on side context | `Panel` | `Drawer` |
-| Small anchored list, picker or mini-form | `Popover` (small pick lists: `size="s"`); commands `Menu` | `Tooltip`, `Drawer` |
+| Blocking task | `Modal` | `Panel variant="floating"` |
+| Larger on-demand task, same view | `Panel variant="floating"` (was `Drawer`) | a docked `Panel` (always on) |
+| Always-on side context | `Panel` (docked, the default) | `Panel variant="floating"` |
+| Small anchored list, picker or mini-form | `Popover` (small pick lists: `size="s"`); commands `Menu` | `Tooltip`, `Panel variant="floating"` |
 | A group of tools on a map or canvas (pick one, or actions) | `ToolGroup` | `SegmentedControl` (switching a view) |
 | Actions on a map selection | `FloatingBar` | page header actions |
 | Any content card | `Card` (kind content, the default; M main, S nested; CN-5) | legacy card sets |
@@ -411,6 +411,7 @@ Keyboard (SF-2): an ARIA toolbar named after the selection, as `ToolGroup`: one 
 Announced (SF-1, rule 9.19): when the bar appears, or its item text changes while it is open, the item text ("675 assets") is said once, politely (`IFS.announce`); nothing on other re-renders. An `inline` bar (gallery) is not announced.
 
 ### panel-organism · `Panel`
+Two variants: `docked` (default) sits in the page layout; `floating` sits over the page (drawer-organism below; `Drawer` is its old name, a deprecated alias until 3.0).
 Use: Rule 14.14. Examples: confidence rail, inspector, reading pane. Full height, a divider (not a shadow) on its edge; widths and mode rules 3.17–3.18.
 Over mode (A13, owner Dec 9): a Panel over the content (`panelMode="over"`, or the rail expanded over a narrow content area) takes the floating glass in Dark too, as the Drawer: `--color-surface-elevation-1` + `--blur-glass` (level 2, rule 4.2). Collapsed rail (SF-U2): one button, expand with the status dot; no evidence button (figma-differences).
 Name (SF-3): the open panel's region is named by its title through `aria-labelledby`, whether `title` is a string or a node; the collapsed rail, which shows no title, keeps `aria-label` with the title's text.
@@ -428,8 +429,8 @@ Groups (3-E, 3-E2): `{ title }` draws a list group title (12 bold capitals, trac
 Trigger: gets `aria-haspopup="menu"` and `aria-expanded`; its open look is the menu trigger open look (buttons).
 Overflow icon (owner Dec 10, DD-U6): `more` draws the horizontal ⋯ (`system-dots-horizont`), as every kit overflow; Figma's vertical ⋮ swaps to ⋯ in the Figma pass.
 
-### drawer-organism · `Drawer`
-Use: Rule 14.14. Example: node details on the map. Three states (SF-U1, owner Dec 9; the Cooper chat's logic, orb → small → large): folded (header only), small (380, `--layout-region-panel`) and large (600, the large panel width `--layout-region-panel-l`); a second header button switches small ↔ large (`size` / `defaultSize` / `onSizeChange`, `resizable`). It never fills the content area. `floating` sits one `--layout-float-inset` in, below the header and above the context bar (rule 3.18).
+### drawer-organism · `Panel variant="floating"` (was `Drawer`)
+Use: Rule 14.14. Example: node details on the map. Three states (SF-U1, owner Dec 9; the Cooper chat's logic, orb → small → large): folded (header only), small (380, `--layout-region-panel`) and large (600, the large panel width `--layout-region-panel-l`); a second header button switches small ↔ large (`size` / `defaultSize` / `onSizeChange`, `resizable`). It never fills the content area. It sits one `--layout-float-inset` in, below the header and above the context bar (rule 3.18).
 Blocking (SF-5, rule 14.14): `dismissible={false}` hides ✕ and collapse, and Esc and the overlay click do nothing; the screen closes it (`open={false}`) when the task is done. Informative: `collapsible={false}` (close only); actionable: the default (collapse + close).
 Motion: slides in from its edge over 200; slides back out in 100; reduced motion fades (rules 5.1, 9.11).
 `actions` (node, Dec 10): header controls before the drawer's own buttons, as on `Panel` (the notification tray's "Mark all as read" + filter).

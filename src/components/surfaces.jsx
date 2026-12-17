@@ -628,19 +628,8 @@ function Modal({ open, defaultOpen, onOpenChange, title, children, secondaryActi
   </>;
 }
 
-// Figma: drawer-organism (4394:21241)
-// Props: open / defaultOpen / onOpenChange, title (Header slot), expanded / defaultExpanded=true / onExpandedChange
-// (Figma Expanded; False = header only), collapsible (show the diagonal collapse/expand button),
-// showClose (show-button-close), tabs (node, show-tabs), subtitle + segmented (node, show-subtitle /
-// show-segmented-control), children (Content slot), side right|left, overlay none|strong|base,
-// height, inline (renders in place — gallery). Esc closes.
-// dismissible (default true; SF-5, rule 14.14 "blocking"): false hides ✕ and collapse, and Esc and the overlay click do nothing, until the
-// screen closes it (open=false) when the task is done.
-// Three states (SF-U1, owner Dec 9; the same logic as the Cooper chat, orb → small → large): folded (expanded=false: header only), small
-// (today's width, --layout-region-panel 380) and large (the large panel width, --layout-region-panel-l 600). size / defaultSize small|large /
-// onSizeChange; resizable (default true) shows the second header button that switches small ↔ large.
-// actions (node): header controls before the drawer's own buttons, as on Panel (e.g. the notification tray's "Mark all as read" + filter).
-function Drawer({ open, defaultOpen, onOpenChange, title, expanded, defaultExpanded = true, onExpandedChange, collapsible = true, showClose = true, dismissible = true,
+// Panel variant="floating"; its props are documented on Panel, below.
+function FloatingPanel({ open, defaultOpen, onOpenChange, title, expanded, defaultExpanded = true, onExpandedChange, collapsible = true, showClose = true, dismissible = true,
   size, defaultSize = 'small', onSizeChange, resizable = true,
   tabs, subtitle, segmented, actions, children, side = 'right', overlay = 'none', height, inline, className, style }) {
   const [isOpen, setOpen] = useSurfaceState(open, defaultOpen, onOpenChange);
@@ -680,15 +669,8 @@ function Drawer({ open, defaultOpen, onOpenChange, title, expanded, defaultExpan
   return <><Overlay type={overlay} onClick={close} />{panel}</>;
 }
 
-// Figma: panel-organism (4305:365421); collapsed rail = sidebar-organism View=Collapsed as the pattern screens draw it.
-// Props: title, actions (node, header right, before the buttons), expanded / defaultExpanded=true / onExpandedChange
-// (Figma Expanded: 380px ↔ 48px rail holding only the ←| expand button), dot error|warning (status dot on the rail's button:
-// red = errors / open questions, orange = warnings only), showEvidence (show-evidence-chain, circle Tertiary S icon-button),
-// onEvidence, onClose (shows ✕ instead of the collapse toggle; the panel then never collapses), collapsible (default true: every panel can fold;
-// false only when a screen is specifically asked to stay open: no toggle, always open; rule 3.18, Nov 20), full (fills the content area),
-// children (Content slot). Lives in the page layout: no scrim, no focus trap.
-// Name (SF-3): the open panel's region is named by its title (aria-labelledby on the h2), a string or a node; the rail by aria-label.
-function Panel({ title, actions, expanded, defaultExpanded = true, onExpandedChange, dot, showEvidence = true, onEvidence, onClose, collapsible = true, full, children, className, style }) {
+// Panel variant="docked"; its props are documented on Panel, below.
+function DockedPanel({ title, actions, expanded, defaultExpanded = true, onExpandedChange, dot, showEvidence = true, onEvidence, onClose, collapsible = true, full, children, className, style }) {
   const [isExp, setExp] = useSurfaceState(expanded, expanded === undefined ? defaultExpanded : undefined, onExpandedChange);
   const titleId = useSurfaceId('ifs-panel-title');
   const label = textOf(title) || undefined; // SF-3: the collapsed rail has no title on screen, so it keeps aria-label (the title's text, also for a node)
@@ -714,6 +696,37 @@ function Panel({ title, actions, expanded, defaultExpanded = true, onExpandedCha
       <div className="ifs-panel__content ifs-scroll">{children}</div>
     </aside>
   );
+}
+// One Panel, two variants: docked (default) sits in the page layout (a region, no scrim, folds to a rail); floating (was Drawer) sits over the
+// page from a screen edge (a dialog: open / onOpenChange, Esc closes, small / large, folds to its header). Props: variant docked|floating, then:
+// Panel variant="docked" (the default). Figma: panel-organism (4305:365421); collapsed rail = sidebar-organism View=Collapsed as the pattern screens draw it.
+// Props: title, actions (node, header right, before the buttons), expanded / defaultExpanded=true / onExpandedChange
+// (Figma Expanded: 380px ↔ 48px rail holding only the ←| expand button), dot error|warning (status dot on the rail's button:
+// red = errors / open questions, orange = warnings only), showEvidence (show-evidence-chain, circle Tertiary S icon-button),
+// onEvidence, onClose (shows ✕ instead of the collapse toggle; the panel then never collapses), collapsible (default true: every panel can fold;
+// false only when a screen is specifically asked to stay open: no toggle, always open; rule 3.18, Nov 20), full (fills the content area),
+// children (Content slot). Lives in the page layout: no scrim, no focus trap.
+// Name (SF-3): the open panel's region is named by its title (aria-labelledby on the h2), a string or a node; the rail by aria-label.
+// Panel variant="floating" (was Drawer). Figma: drawer-organism (4394:21241)
+// Props: open / defaultOpen / onOpenChange, title (Header slot), expanded / defaultExpanded=true / onExpandedChange
+// (Figma Expanded; False = header only), collapsible (show the diagonal collapse/expand button),
+// showClose (show-button-close), tabs (node, show-tabs), subtitle + segmented (node, show-subtitle /
+// show-segmented-control), children (Content slot), side right|left, overlay none|strong|base,
+// height, inline (renders in place — gallery). Esc closes.
+// dismissible (default true; SF-5, rule 14.14 "blocking"): false hides ✕ and collapse, and Esc and the overlay click do nothing, until the
+// screen closes it (open=false) when the task is done.
+// Three states (SF-U1, owner Dec 9; the same logic as the Cooper chat, orb → small → large): folded (expanded=false: header only), small
+// (today's width, --layout-region-panel 380) and large (the large panel width, --layout-region-panel-l 600). size / defaultSize small|large /
+// onSizeChange; resizable (default true) shows the second header button that switches small ↔ large.
+// actions (node): header controls before the drawer's own buttons, as on Panel (e.g. the notification tray's "Mark all as read" + filter).
+function Panel({ variant = 'docked', ...props }) {
+  return variant === 'floating' ? <FloatingPanel {...props} /> : <DockedPanel {...props} />;
+}
+let drawerWarned = false;
+// Deprecated alias until 3.0: use <Panel variant="floating"> (same props; warns once per page load).
+function Drawer(props) {
+  if (!drawerWarned && typeof console !== 'undefined') { drawerWarned = true; console.warn('[IFS] Drawer is deprecated (until 3.0): use <IFS.Panel variant="floating" …> (same props).'); }
+  return <FloatingPanel {...props} />;
 }
 Panel.panelMode = 'push'; // AppShell panel mode by job (Nov 19): a docked panel is used together with the page
 

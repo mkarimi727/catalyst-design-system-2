@@ -195,7 +195,7 @@ function CommentsPanel({ threads = [], filter, defaultFilter = 'unresolved', onF
     else empty = <IFS.RegionState cause="empty-container" icon={null} heading="No resolved comments" body="Resolved threads are listed here." />;
   }
   return (
-    <IFS.Drawer inline title="Comments" collapsible={false} onOpenChange={o => { if (!o && onClose) onClose(); }}
+    <IFS.Panel variant="floating" inline title="Comments" collapsible={false} onOpenChange={o => { if (!o && onClose) onClose(); }}
       className={cmCx('ifs-cpanel', className)} style={style}
       segmented={<IFS.SegmentedControl size="m" value={view} onChange={setView}
         options={[{ value: 'unresolved', label: 'Unresolved' }, { value: 'resolved', label: 'Resolved' }]} />}>
@@ -221,7 +221,7 @@ function CommentsPanel({ threads = [], filter, defaultFilter = 'unresolved', onF
           })}
         </div>
       )}
-    </IFS.Drawer>
+    </IFS.Panel>
   );
 }
 CommentsPanel.panelMode = 'push'; // AppShell panel mode by job (Nov 19): used together with the whole page

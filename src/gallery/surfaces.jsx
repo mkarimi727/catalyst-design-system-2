@@ -5,7 +5,7 @@ const IFS_GALLERY = [];
 export default IFS_GALLERY;
 
 {
-  const { Tooltip, InlineNotification, ToastNotification, Modal, Drawer, Panel, Popover, FloatingBar, Overlay, Button, IconButton } = IFS;
+  const { Tooltip, InlineNotification, ToastNotification, Modal, Panel, Popover, FloatingBar, Overlay, Button, IconButton } = IFS;
   const Row = ({ label, children, top }) => <div className="g-row" style={top ? { alignItems: 'flex-start' } : undefined}><span className="g-label t-body-m-regular">{label}</span>{children}</div>;
   const Live = ({ children }) => <Row label="live">{children}</Row>;
   const Filler = ({ h = 120, children }) => <div className="t-body-m-regular" style={{ color: 'var(--color-text-softer)', minHeight: h }}>{children}</div>;
@@ -96,28 +96,28 @@ export default IFS_GALLERY;
   const Seg = () => <div className="t-body-m-regular" style={{ height: 28, borderRadius: 'var(--radius-control)', background: 'var(--color-surface-secondary)', color: 'var(--color-text-softer)', display: 'flex', alignItems: 'center', padding: '0 var(--space-200)' }}>segmented-control slot</div>;
   const Tabs = () => <div className="t-body-m-regular" style={{ height: 40, color: 'var(--color-text-softer)', display: 'flex', alignItems: 'center', boxShadow: 'inset 0 calc(-1 * var(--border-width-default)) 0 var(--color-border-soft)' }}>tab-organism slot</div>;
 
-  IFS_GALLERY.push({ name: 'Drawer', figma: 'drawer-organism (4394:21241)', render: () => <SurfDemoDrawer /> });
+  IFS_GALLERY.push({ name: 'Panel: floating (was Drawer)', figma: 'drawer-organism (4394:21241)', render: () => <SurfDemoDrawer /> });
   function SurfDemoDrawer() {
     const [open, setOpen] = React.useState(false);
     const [blocking, setBlocking] = React.useState(false);
     return <>
       <Row label="small · folded (header only)" top>
-        <Drawer inline height={709} title="{title}" tabs={<Tabs />} subtitle="{Subtitle}" segmented={<Seg />} />
-        <Drawer inline title="{title}" defaultExpanded={false} />
+        <Panel variant="floating" inline height={709} title="{title}" tabs={<Tabs />} subtitle="{Subtitle}" segmented={<Seg />} />
+        <Panel variant="floating" inline title="{title}" defaultExpanded={false} />
       </Row>
       <Row label="large (600, the large panel width)" top>
-        <Drawer inline height={400} title="{title}" defaultSize="large" subtitle="{Subtitle}" />
+        <Panel variant="floating" inline height={400} title="{title}" defaultSize="large" subtitle="{Subtitle}" />
       </Row>
       <Live>
         <Button type="primary" onClick={() => setOpen(true)}>Open drawer</Button>
-        <Drawer open={open} onOpenChange={setOpen} title="Node details" subtitle="Pump station 4"><Filler>Esc or ✕ closes. The arrows button switches small ↔ large; the diagonal button folds it to the header.</Filler></Drawer>
+        <Panel variant="floating" open={open} onOpenChange={setOpen} title="Node details" subtitle="Pump station 4"><Filler>Esc or ✕ closes. The arrows button switches small ↔ large; the diagonal button folds it to the header.</Filler></Panel>
       </Live>
       <Row label="blocking: dismissible={false} (SF-5, rule 14.14)">
         <Button onClick={() => setBlocking(true)}>Open blocking drawer</Button>
-        <Drawer open={blocking} onOpenChange={setBlocking} dismissible={false} overlay="strong" title="Finish the import">
+        <Panel variant="floating" open={blocking} onOpenChange={setBlocking} dismissible={false} overlay="strong" title="Finish the import">
           <Filler h={80}>No ✕ and no collapse; Esc and the overlay click do nothing. The task closes it.</Filler>
           <Button type="primary" onClick={() => setBlocking(false)}>Finish import</Button>
-        </Drawer>
+        </Panel>
       </Row>
     </>;
   }

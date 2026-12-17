@@ -170,7 +170,7 @@ function EvidenceChainDrawer({ open, defaultOpen = true, onOpenChange, value = 8
   return (
     <div ref={ref} className={cx('ifs-evidence-chain-wrap', floating && 'ifs-evidence-chain--floating')} style={{ display: 'flex', ...style }}
       onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } }}>
-      <IFS.Drawer inline title={title} collapsible={false} onOpenChange={v => { if (!v) setOpen(false); }} className={cx('ifs-evidence-chain', className)}>
+      <IFS.Panel variant="floating" inline title={title} collapsible={false} onOpenChange={v => { if (!v) setOpen(false); }} className={cx('ifs-evidence-chain', className)}>
         <IFS.EvidenceStrength value={value} thresholds={thresholds} min={Math.max(0, t1 - (t2 - t1))} labels={labels} title={`Confidence: ${z.label}`} />
         <IFS.SegmentedControl size="m" fullWidth value={cur} onChange={setCur} aria-label="Evidence view"
           options={[{ value: 'rationale', label: 'Rationale' }, { value: 'benchmark', label: 'Peer benchmark' }]} />
@@ -180,7 +180,7 @@ function EvidenceChainDrawer({ open, defaultOpen = true, onOpenChange, value = 8
         <div className="ifs-evidence-chain__panel" id={ids.b} hidden={cur !== 'benchmark'}>
           <PeerBenchmark {...(benchmark || { empty: true })} />
         </div>
-      </IFS.Drawer>
+      </IFS.Panel>
     </div>
   );
 }

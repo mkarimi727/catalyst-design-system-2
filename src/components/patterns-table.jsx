@@ -988,11 +988,11 @@ function DataTable({ columns: colsProp = [], rows, defaultRows = [], onRowsChang
     </section>
   );
   const settings = configurable && (
-    <IFS.Drawer open={settingsOpen} onOpenChange={setSettingsOpen} title="Columns" collapsible={false} overlay="base" className="ifs-data-table__drawer"
+    <IFS.Panel variant="floating" open={settingsOpen} onOpenChange={setSettingsOpen} title="Columns" collapsible={false} overlay="base" className="ifs-data-table__drawer"
       subtitle="Add, reorder, or hide columns.">
       <ColumnSettings columns={cols.filter(c => c.key)} onChange={setCols} suggestions={(configurable.suggestions || []).filter(s => !cols.some(c => c.key === s.key))}
         onAdd={s => { setCols(cs => [...cs, { ...s }]); setAdded(a => ({ ...a, [s.key]: true })); setTimeout(() => setAdded(a => ({ ...a, [s.key]: false })), 1400); }} />
-    </IFS.Drawer>
+    </IFS.Panel>
   );
   if (pageTop) {
     const configureNode = configurable && <IFS.IconButton icon="system-filter-settings" type="tertiary" size="s" label="Table configuration" onClick={() => setSettingsOpen(true)} />;
