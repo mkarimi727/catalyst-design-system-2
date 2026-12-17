@@ -113,7 +113,7 @@ export default IFS_GALLERY;
       { label: 'Objectives', href: '#o' }, { label: 'Grid reliability', href: '#g' }, { label: 'Northgate substation' }]} /></Row>
   </> });
 
-  // StageProgress (was Stepper; owner Nov 30, 4-D): shows progress only. Its stage is internal (no Step of its own); no active highlight.
+  // StageProgress (was Stepper; owner Nov 30, 4-D): shows progress only. Its stage is internal (no Step of its own); the stage in progress has a soft fill.
   IFS_GALLERY.push({ name: 'StageProgress', figma: 'stepper-molecule (1219:169725), stepper-organism (3029:22750)', render: () => {
     const [cur, setCur] = React.useState(0);
     return <>

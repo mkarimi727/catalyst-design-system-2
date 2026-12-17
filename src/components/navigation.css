@@ -206,6 +206,7 @@ button.ifs-tree__caret{height:var(--tree-row)} /* M6j: the caret button (folders
   padding:var(--space-100);border-radius:var(--radius-control)}
 /* 38 / 38 / 34 (owner Nov 30, 4-D): in Spacious the stage keeps 38 (2 top and bottom around the 24 label; was 42), so the thin header is 46 / 46 / 42 */
 [data-density=spacious] .ifs-stage{padding-block:var(--space-50)}
+.ifs-stage--in-progress{background:var(--color-background-neutral-soft)} /* the current stage sits on a soft fill, as the product designs (reopens 4-D, Nov 30); not a control: no hover */
 .ifs-stage__text{display:flex;align-items:center;gap:var(--space-100);min-width:0;color:var(--color-text);
   font:var(--font-label-m-medium);letter-spacing:var(--font-label-m-medium-tracking)}
 .ifs-stage__text .ifs-icon{color:var(--color-icon)}

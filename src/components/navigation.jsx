@@ -450,7 +450,7 @@ let stageActiveWarned = false;
 // which are still ahead. Steps are not clickable (rule 14.10); a button or a completion event moves it on.
 // Props: steps [{ label, tooltip, status, state }], current (index of the in-progress stage; earlier = completed, later = not started),
 // or give each step its own `status`; a step's `state` is for the gallery (hover shows its tooltip).
-// Deprecated: active (2.0.10, until 3.0; warns once): the highlight fill is removed (owner Nov 30), so it does nothing.
+// Deprecated: active (2.0.10, until 3.0; warns once): the stage in progress always has the soft fill, so it does nothing.
 // NV-9 (Figma refresh Dec 9): when `current` (or a step's status) changes after the first render, the new state is announced once,
 // politely: "{label}, in progress" (or "{label}, completed" when the last stage is done). Nothing is said on the first render.
 function StageProgress({ steps = [], current = 0, active, className, ...rest }) {
@@ -465,7 +465,7 @@ function StageProgress({ steps = [], current = 0, active, className, ...rest }) 
     const s = at >= 0 ? steps[at] : done ? steps[steps.length - 1] : null;
     if (s && typeof s.label === 'string' && IFS.announce) IFS.announce(`${s.label}, ${at >= 0 ? 'in progress' : 'completed'}`);
   }, [sig]);
-  if (active != null && !stageActiveWarned && typeof console !== 'undefined') { stageActiveWarned = true; console.warn('[IFS] StageProgress active is deprecated (2.0.10, until 3.0): the highlight fill is removed, so it does nothing; the current stage is the in-progress one.'); }
+  if (active != null && !stageActiveWarned && typeof console !== 'undefined') { stageActiveWarned = true; console.warn('[IFS] StageProgress active is deprecated (2.0.10, until 3.0): the in-progress stage always has the fill, so it does nothing.'); }
   return (
     <ol aria-label="Progress" className={IFS.cx('ifs-stage-progress', className)} {...rest}>
       {steps.map((s, i) => {
